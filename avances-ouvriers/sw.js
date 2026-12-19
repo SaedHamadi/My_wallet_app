@@ -1,7 +1,7 @@
 // Offline shell: serve the app from the cache, refresh the cache in the background when online.
 // Bump VERSION whenever any file below changes so phones pick up the new copy.
-const VERSION = 'avances-ouvriers-4';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'avances-ouvriers-5';
+const FILES = ['./', './index.html', './manifest.webmanifest', './logo-180.png', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
