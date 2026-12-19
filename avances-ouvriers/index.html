@@ -39,12 +39,12 @@ button{cursor:pointer}
 .red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:4px;gap:4px}
 .tabs button{border:0;background:none;border-radius:8px;height:40px;font-weight:600;color:var(--muted)}
-.tabs button[aria-selected="true"]{background:var(--box);color:var(--on-box)}
+.tabs button[aria-selected="true"]{background:var(--green);color:var(--on-green)}
 .box{background:var(--box);color:var(--on-box);border-radius:var(--R);padding:20px 18px;display:grid;gap:6px}
 .box .lbl{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--box-muted)}
 .box .big{font-weight:700;font-size:clamp(32px,9vw,44px);line-height:1.1}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.trio div{background:var(--chip);border-radius:var(--r);padding:8px 10px;min-width:0}
+.trio>div{background:var(--chip);border-radius:var(--r);padding:8px 10px;min-width:0}
 .trio .l{font-size:12px;color:var(--box-muted)}.trio .v{font-weight:700;overflow-wrap:anywhere}
 .card{background:var(--raised);border:1px solid var(--line);border-radius:var(--R);padding:16px 18px;display:grid;gap:12px;min-width:0}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -79,10 +79,10 @@ form{display:grid;gap:14px}
 .hint{font-size:13px;color:var(--muted)}
 .err{font-size:13px;color:var(--red);font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
-.seg label{display:block}
-.seg input{position:absolute;opacity:0}
+.seg label{display:block;position:relative}
+.seg input{position:absolute;inset:0;margin:0;opacity:0}
 .seg span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:var(--r);font-weight:600;font-size:14px;text-align:center;padding:4px}
-.seg input:checked+span{background:var(--box);color:var(--on-box);border-color:var(--box)}
+.seg input:checked+span{background:var(--green);color:var(--on-green);border-color:var(--green)}
 .seg input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 .empty{text-align:center;padding:24px 8px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--box);color:var(--on-box);padding:10px 16px;border-radius:var(--r);font-weight:600;z-index:9}
