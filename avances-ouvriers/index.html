@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avances Ouvriers</title>
+<meta name="theme-color" content="#F5F5F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avances">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Black & white, following the phone's light/dark setting. --green is the main accent (now black/white). */
+:root{
+  --bg:#F5F5F5;--raised:#FFF;--ink:#000;--muted:#666;--line:#E0E0E0;--sel:#EEE;
+  --box:#000;--on-box:#FFF;--box-muted:#AAA;--chip:rgba(255,255,255,.12);
+  --green:#000;--on-green:#FFF;--red:#C62828;--amber:#8A5A00;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:12px;--R:18px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--raised:#1C1C1E;--ink:#FFF;--muted:#999;--line:#333;--sel:#2C2C2E;
+  --box:#1C1C1E;--on-box:#FFF;--box-muted:#999;--chip:rgba(255,255,255,.08);
+  --green:#FFF;--on-green:#000;--red:#FF6B6B;--amber:#E5B94E;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-0.01em}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.small{font-size:13px}
+.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:4px;gap:4px}
+.tabs button{border:0;background:none;border-radius:8px;height:40px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--box);color:var(--on-box)}
+.box{background:var(--box);color:var(--on-box);border-radius:var(--R);padding:20px 18px;display:grid;gap:6px}
+.box .lbl{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--box-muted)}
+.box .big{font-weight:700;font-size:clamp(32px,9vw,44px);line-height:1.1}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.trio div{background:var(--chip);border-radius:var(--r);padding:8px 10px;min-width:0}
+.trio .l{font-size:12px;color:var(--box-muted)}.trio .v{font-weight:700;overflow-wrap:anywhere}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:var(--R);padding:16px 18px;display:grid;gap:12px;min-width:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{min-height:48px;border-radius:var(--r);border:1px solid var(--line);background:var(--raised);font-weight:700;padding:0 16px}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.btn.sm{min-height:36px;font-size:14px;padding:0 12px}
+.btn.quiet{border-color:transparent;background:none;color:var(--muted)}
+.btn.danger{border-color:var(--red);color:var(--red);background:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.worker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;width:100%}
+.worker:first-child{border-top:0}
+.worker .n{font-weight:700;overflow-wrap:anywhere}
+.worker .m{font-size:13px;color:var(--muted)}
+.worker .due{font-weight:700;text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--sel);color:var(--muted);margin-left:6px;vertical-align:1px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.entry .w{font-weight:600}.entry .meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.entry .a{font-weight:700;text-align:right;white-space:nowrap}
+.x{border:0;background:none;color:var(--muted);width:36px;height:36px;border-radius:999px;font-size:18px}
+.rows{display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row.total{border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:18px}
+.back{border:0;background:none;color:var(--green);font-weight:700;padding:8px 0;justify-self:start}
+dialog{border:0;border-radius:var(--R);background:var(--raised);color:var(--ink);padding:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label,.legend{font-size:14px;font-weight:600}
+.field input,.field select{min-height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);padding:0 12px;width:100%}
+.hint{font-size:13px;color:var(--muted)}
+.err{font-size:13px;color:var(--red);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.seg label{display:block}
+.seg input{position:absolute;opacity:0}
+.seg span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:var(--r);font-weight:600;font-size:14px;text-align:center;padding:4px}
+.seg input:checked+span{background:var(--box);color:var(--on-box);border-color:var(--box)}
+.seg input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--box);color:var(--on-box);padding:10px 16px;border-radius:var(--r);font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<dialog id="dlg"></dialog>
+<script>
+/* Data lives in this phone's localStorage. Use "Sauvegarder" regularly: clearing the browser erases it. */
+var KEY='avances-ouvriers-v1';
+var state=load();
+var view={page:'home',filter:'all',id:null};
+var nf=new Intl.NumberFormat('fr-FR');
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.workers)&&Array.isArray(s.entries))return s}catch(e){}return {v:1,workers:[],entries:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alert("Impossible d'enregistrer sur ce téléphone. Faites une sauvegarde maintenant.");return false}}
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return nf.format(Math.round(n))+' DA'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseIso(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function today(){return iso(new Date())}
+function nextPay(last,pay){var d=parseIso(last);if(pay==='week')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1);return iso(d)}
+function fmtDate(s){return parseIso(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function amount(v){var n=parseInt(String(v||'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n}
+function worker(id){return state.workers.find(function(w){return w.id===id})}
+function toast(t){var el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2200)}
+
+var TYPES={avance:'Avance',pret:'Prêt',remb:'Remboursement prêt',paie:'Paie'};
+
+/* What a worker owes right now. Avances are taken back from the next pay;
+   a loan (prêt) is taken back bit by bit (the worker's "retenue" per pay) or by direct remboursement. */
+function balances(wid){
+  var b={av:0,loan:0,last:null};
+  state.entries.forEach(function(e){
+    if(e.wid!==wid)return;
+    if(e.t==='avance')b.av+=e.amount;
+    else if(e.t==='pret')b.loan+=e.amount;
+    else if(e.t==='remb')b.loan-=e.amount;
+    else if(e.t==='paie'){b.av-=e.av;b.loan-=e.loan;if(!b.last||e.date>b.last)b.last=e.date}
+  });
+  return b;
+}
+/* Pay = salary minus deductions, never below 0: what doesn't fit stays owed for the next pay. */
+function settle(salary,av,loan,retenue){
+  var a=Math.min(av,salary);
+  var l=Math.min(loan,retenue,salary-a);
+  return {av:a,loan:l,net:salary-a-l};
+}
+function plan(w){var b=balances(w.id);var s=settle(w.salary,b.av,b.loan,w.retenue||0);s.b=b;return s}
+
+/* ---------- views ---------- */
+function render(){
+  $('#app').innerHTML=view.page==='worker'&&worker(view.id)?workerView(worker(view.id)):homeView();
+}
+function tab(id,l){return '<button type="button" role="tab" aria-selected="'+(view.filter===id)+'" data-act="filter" data-v="'+id+'">'+l+'</button>'}
+function homeView(){
+  var list=state.workers.filter(function(w){return view.filter==='all'||w.pay===view.filter}).sort(function(a,b){return a.name.localeCompare(b.name,'fr')});
+  var tot={net:0,av:0,loan:0};
+  var rows=list.map(function(w){
+    var p=plan(w);tot.net+=p.net;tot.av+=p.b.av;tot.loan+=p.b.loan;
+    var next=p.b.last?nextPay(p.b.last,w.pay):null;
+    return '<button type="button" class="worker" data-act="open" data-id="'+w.id+'">'
+      +'<span class="n">'+esc(w.name)+'<span class="pill">'+(w.pay==='week'?'Semaine':'Mois')+'</span></span>'
+      +'<span class="due num">'+money(p.net)+'</span>'
+      +'<span class="m num">Avances '+money(p.b.av)+' · Prêt '+money(p.b.loan)+'</span>'
+      +'<span class="m">'+(next?(next<=today()?'<b class="amber">Paie due</b>':'Paie le '+fmtDate(next).replace(/ \d{4}$/,'')):'Pas encore payé')+'</span>'
+      +'</button>';
+  }).join('');
+  return '<h1>Avances Ouvriers</h1>'
+    +'<div class="tabs" role="tablist">'+tab('all','Tous')+tab('week','Semaine')+tab('month','Mois')+'</div>'
+    +'<section class="box"><span class="lbl">Total à payer</span><span class="big num">'+money(tot.net)+'</span>'
+    +'<span class="small" style="color:var(--box-muted)">Salaires moins les avances et les retenues de prêt</span>'
+    +'<div class="trio"><div><div class="l">Ouvriers</div><div class="v num">'+list.length+'</div></div>'
+    +'<div><div class="l">Avances</div><div class="v num">'+money(tot.av)+'</div></div>'
+    +'<div><div class="l">Prêts</div><div class="v num">'+money(tot.loan)+'</div></div></div></section>'
+    +'<section class="card"><div class="head"><h3>Ouvriers</h3><button type="button" class="btn primary sm" data-act="newWorker">+ Ajouter</button></div>'
+    +(rows?'<div>'+rows+'</div>':'<p class="empty">Aucun ouvrier. Ajoutez le premier.</p>')+'</section>'
+    +'<section class="card"><h3>Sauvegarde</h3><p class="small muted">Les données restent sur ce téléphone. Sauvegardez souvent (fichier à garder sur WhatsApp, Drive…).</p>'
+    +'<div class="grid2"><button type="button" class="btn" data-act="export">Sauvegarder</button><button type="button" class="btn" data-act="import">Restaurer</button></div></section>';
+}
+function workerView(w){
+  var p=plan(w),b=p.b;
+  var next=b.last?nextPay(b.last,w.pay):null;
+  var hist=state.entries.filter(function(e){return e.wid===w.id}).sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:y.at-x.at});
+  return '<button type="button" class="back" data-act="home">‹ Retour</button>'
+    +'<div class="head"><h1>'+esc(w.name)+'</h1><button type="button" class="btn sm" data-act="editWorker">Modifier</button></div>'
+    +'<section class="box"><span class="lbl">À payer '+(w.pay==='week'?'cette semaine':'ce mois')+'</span><span class="big num">'+money(p.net)+'</span>'
+    +'<span class="small" style="color:var(--box-muted)">'+(next?'Prochaine paie : '+fmtDate(next):'Première paie')+'</span></section>'
+    +'<section class="card"><h3>Calcul</h3><div class="rows num">'
+    +'<div class="row"><span>Salaire '+(w.pay==='week'?'par semaine':'par mois')+'</span><span>'+money(w.salary)+'</span></div>'
+    +'<div class="row"><span>− Avances</span><span class="red">'+money(p.av)+'</span></div>'
+    +'<div class="row"><span>− Retenue prêt</span><span class="red">'+money(p.loan)+'</span></div>'
+    +'<div class="row total"><span>Net à payer</span><span>'+money(p.net)+'</span></div></div>'
+    +(b.av>p.av?'<p class="small amber">Les avances dépassent le salaire : '+money(b.av-p.av)+' resteront dues à la paie suivante.</p>':'')
+    +'<p class="small muted">Reste du prêt : <b class="num">'+money(b.loan)+'</b>'+(w.retenue?' · retenue de '+money(w.retenue)+' par paie':' · aucune retenue automatique')+'</p>'
+    +'<button type="button" class="btn primary" data-act="pay">Payer '+money(p.net)+'</button></section>'
+    +'<section class="card"><h3>Ajouter</h3><div class="grid3">'
+    +'<button type="button" class="btn" data-act="entry" data-t="avance">Avance</button>'
+    +'<button type="button" class="btn" data-act="entry" data-t="pret">Prêt</button>'
+    +'<button type="button" class="btn" data-act="entry" data-t="remb">Rembours.</button></div></section>'
+    +'<section class="card"><h3>Historique</h3>'+(hist.length?'<div>'+hist.map(entryHtml).join('')+'</div>':'<p class="empty">Rien pour l\'instant.</p>')+'</section>';
+}
+function entryHtml(e){
+  var meta=fmtDate(e.date)+(e.note?' · '+esc(e.note):'');
+  if(e.t==='paie')meta+='<br>Salaire '+money(e.salary)+' − avances '+money(e.av)+' − prêt '+money(e.loan);
+  var cls=e.t==='paie'?'green':e.t==='remb'?'':'red';
+  return '<div class="entry"><div><div class="w">'+TYPES[e.t]+'</div><div class="meta num">'+meta+'</div></div>'
+    +'<span class="a num '+cls+'">'+money(e.t==='paie'?e.net:e.amount)+'</span>'
+    +'<button type="button" class="x" data-act="del" data-id="'+e.id+'" aria-label="Supprimer '+TYPES[e.t]+' du '+fmtDate(e.date)+'">×</button></div>';
+}
+
+/* ---------- dialogs ---------- */
+var dlg=$('#dlg');
+function open(html,onSubmit,onInput){
+  dlg.innerHTML=html;dlg.showModal();
+  var f=dlg.querySelector('form');
+  f.onsubmit=function(ev){ev.preventDefault();if(ev.submitter&&ev.submitter.value==='cancel'){dlg.close();return}var err=onSubmit(f);if(err){f.querySelector('.err').textContent=err}else dlg.close()};
+  if(onInput){f.oninput=function(){onInput(f)};onInput(f)}
+  var first=f.querySelector('input:not([type=radio])');if(first)first.focus();
+}
+function field(n,l,v,extra){return '<div class="field"><label for="f-'+n+'">'+l+'</label><input id="f-'+n+'" name="'+n+'" value="'+esc(v)+'" '+(extra||'')+'></div>'}
+function moneyField(n,l,v){return field(n,l,v?nf.format(v):'','inputmode="numeric" autocomplete="off"')}
+function foot(ok){return '<p class="err" role="alert"></p><div class="grid2"><button class="btn" value="cancel" formnovalidate>Annuler</button><button class="btn primary" value="ok">'+ok+'</button></div>'}
+
+function workerForm(w){
+  var isNew=!w;w=w||{name:'',pay:'week',salary:0,retenue:0};
+  open('<form><h2>'+(isNew?'Nouvel ouvrier':'Modifier')+'</h2>'
+    +field('nom','Nom',w.name,'autocomplete="off" required')
+    +'<div class="field"><span class="legend">Payé par</span><div class="seg" role="radiogroup">'
+    +'<label><input type="radio" name="pay" value="week"'+(w.pay==='week'?' checked':'')+'><span>Semaine</span></label>'
+    +'<label><input type="radio" name="pay" value="month"'+(w.pay==='month'?' checked':'')+'><span>Mois</span></label></div></div>'
+    +moneyField('salary','Salaire (DA)',w.salary)
+    +moneyField('retenue','Retenue sur prêt à chaque paie (DA)',w.retenue)
+    +'<p class="hint">Combien reprendre du prêt à chaque paie. 0 = rien automatiquement.</p>'
+    +(isNew?'':'<button type="button" class="btn danger" id="delW">Supprimer cet ouvrier</button>')
+    +foot('Enregistrer')+'</form>',
+  function(f){
+    var name=f.nom.value.trim(),salary=amount(f.salary.value);
+    if(!name)return 'Écrivez le nom.';
+    if(!salary)return 'Écrivez le salaire.';
+    var data={name:name,pay:f.pay.value,salary:salary,retenue:amount(f.retenue.value)};
+    if(isNew){data.id=uid();state.workers.push(data);view={page:'worker',id:data.id,filter:view.filter}}
+    else Object.assign(w,data);
+    save();render();
+  });
+  var d=$('#delW');
+  if(d)d.onclick=function(){
+    if(!confirm('Supprimer '+w.name+' et tout son historique ? Impossible d\'annuler.'))return;
+    state.workers=state.workers.filter(function(x){return x.id!==w.id});
+    state.entries=state.entries.filter(function(e){return e.wid!==w.id});
+    save();dlg.close();view.page='home';render();
+  };
+}
+function entryForm(w,t){
+  var b=balances(w.id);
+  open('<form><h2>'+TYPES[t]+' · '+esc(w.name)+'</h2>'
+    +moneyField('amount','Montant (DA)','')
+    +(t==='remb'?'<p class="hint">Reste du prêt : '+money(b.loan)+'</p>':'')
+    +(t==='avance'?'<p class="hint">Sera retirée de la prochaine paie.</p>':'')
+    +(t==='pret'?'<p class="hint">Repris par la retenue à chaque paie ('+money(w.retenue||0)+') ou par remboursement.</p>':'')
+    +field('date','Date',today(),'type="date" required')
+    +field('note','Note (facultatif)','','autocomplete="off"')
+    +foot('Ajouter')+'</form>',
+  function(f){
+    var a=amount(f.amount.value);
+    if(!a)return 'Écrivez le montant.';
+    if(t==='remb'&&a>b.loan)return 'Plus grand que le reste du prêt ('+money(b.loan)+').';
+    if(!f.date.value)return 'Choisissez la date.';
+    state.entries.push({id:uid(),wid:w.id,t:t,amount:a,date:f.date.value,note:f.note.value.trim(),at:Date.now()});
+    save();render();toast(TYPES[t]+' ajouté(e)');
+  });
+}
+function payForm(w){
+  var p=plan(w),b=p.b;
+  open('<form><h2>Paie · '+esc(w.name)+'</h2>'
+    +moneyField('salary','Salaire de la période (DA)',w.salary)
+    +'<p class="hint">Changez-le s\'il y a des absences ou une prime.</p>'
+    +moneyField('av','Avances retenues (sur '+money(b.av)+')',p.av)
+    +moneyField('loan','Retenue prêt (sur '+money(b.loan)+')',p.loan)
+    +field('date','Date de paie',today(),'type="date" required')
+    +'<div class="rows"><div class="row total"><span>Net à donner</span><span class="num" id="net"></span></div></div>'
+    +foot('Confirmer la paie')+'</form>',
+  function(f){
+    var s=amount(f.salary.value),a=amount(f.av.value),l=amount(f.loan.value);
+    if(!s)return 'Écrivez le salaire.';
+    if(a>b.av)return 'Avances retenues plus grandes que les avances ('+money(b.av)+').';
+    if(l>b.loan)return 'Retenue plus grande que le reste du prêt ('+money(b.loan)+').';
+    if(a+l>s)return 'Les retenues dépassent le salaire.';
+    if(!f.date.value)return 'Choisissez la date.';
+    state.entries.push({id:uid(),wid:w.id,t:'paie',salary:s,av:a,loan:l,net:s-a-l,date:f.date.value,at:Date.now()});
+    save();render();toast('Paie enregistrée : '+money(s-a-l));
+  },
+  function(f){
+    // Changing the salary re-proposes the deductions; editing a deduction by hand just updates the net.
+    if(document.activeElement===f.salary){var q=settle(amount(f.salary.value),b.av,b.loan,w.retenue||0);f.av.value=q.av?nf.format(q.av):'';f.loan.value=q.loan?nf.format(q.loan):''}
+    var n=amount(f.salary.value)-amount(f.av.value)-amount(f.loan.value);
+    $('#net').textContent=money(n);$('#net').className='num'+(n<0?' red':'');
+  });
+}
+
+/* ---------- backup ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  var file=new File([blob],'avances-ouvriers-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function importData(){
+  var i=document.createElement('input');i.type='file';i.accept='application/json,.json';
+  i.onchange=function(){var r=new FileReader();r.onload=function(){
+    try{var s=JSON.parse(r.result);if(!Array.isArray(s.workers)||!Array.isArray(s.entries))throw 0}catch(e){alert('Ce fichier n\'est pas une sauvegarde valide.');return}
+    if(!confirm('Remplacer les données actuelles par cette sauvegarde ('+s.workers.length+' ouvriers) ?'))return;
+    state=s;save();view.page='home';render();toast('Sauvegarde restaurée');
+  };r.readAsText(i.files[0])};
+  i.click();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act]');if(!el||dlg.contains(el))return;
+  var a=el.dataset.act,w=worker(view.id);
+  if(a==='filter'){view.filter=el.dataset.v;render()}
+  else if(a==='open'){view.page='worker';view.id=el.dataset.id;render();scrollTo(0,0)}
+  else if(a==='home'){view.page='home';render()}
+  else if(a==='newWorker')workerForm(null);
+  else if(a==='editWorker')workerForm(w);
+  else if(a==='entry')entryForm(w,el.dataset.t);
+  else if(a==='pay')payForm(w);
+  else if(a==='export')exportData();
+  else if(a==='import')importData();
+  else if(a==='del'){
+    var e=state.entries.find(function(x){return x.id===el.dataset.id});
+    if(e&&confirm('Supprimer '+TYPES[e.t]+' du '+fmtDate(e.date)+' ? Les totaux seront recalculés.')){state.entries=state.entries.filter(function(x){return x!==e});save();render()}
+  }
+});
+
+/* Self-check of the money rules: open the app with ?test to run it. */
+if(location.search.indexOf('test')>-1){
+  var ok=[
+    JSON.stringify(settle(10000,3000,0,0))==='{"av":3000,"loan":0,"net":7000}',
+    JSON.stringify(settle(10000,3000,20000,2000))==='{"av":3000,"loan":2000,"net":5000}',
+    JSON.stringify(settle(10000,12000,5000,2000))==='{"av":10000,"loan":0,"net":0}',
+    JSON.stringify(settle(10000,9000,5000,2000))==='{"av":9000,"loan":1000,"net":0}',
+    JSON.stringify(settle(10000,0,1500,2000))==='{"av":0,"loan":1500,"net":8500}'
+  ];
+  console.log('selftest',ok.every(Boolean)?'PASS':'FAIL',ok);
+}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
