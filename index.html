@@ -414,6 +414,14 @@ window.addEventListener('storage',function(e){if(e.key===KEY){state=load();rende
 /* When the app comes back after midnight, "today" moves on. */
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&day<todayIso()&&view==='today'){day=todayIso();month=day.slice(0,7);render()}});
 
+/* The Home Screen widget opens ?add=in or ?add=out: go straight to the Add form. */
+function openFromLink(){
+  var t=new URLSearchParams(location.search).get('add');
+  if(t!=='in'&&t!=='out')return;
+  addType=t;view='add';
+  history.replaceState(null,'',location.pathname);
+}
+openFromLink();
 render();
 // Sync what is waiting: on open (first open creates the widget code), when the phone comes back online, and when the app returns to the screen.
 if(syncOn()){var sc0=syncConf();if(!validSync(sc0))syncSoon();else if(sc0.dirty)syncNow()}

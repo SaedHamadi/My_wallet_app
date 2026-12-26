@@ -1,6 +1,6 @@
 // Offline shell: serve the app from the cache, refresh the cache in the background when online.
 // Bump VERSION whenever any file below changes so phones pick up the new copy.
-const VERSION = 'my-wallet-2';
+const VERSION = 'my-wallet-3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
