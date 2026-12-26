@@ -123,6 +123,10 @@ input[aria-invalid="true"]{border-color:var(--spend)!important}
 var KEY='my-wallet-v1',BACKUP_KEY='my-wallet-last-backup';
 var SPEND=['Food','Coffee and going out','Transport','Phone and internet','Shopping','Bills','Health','Family','Other'];
 var SOURCES=['Starting balance','Salary','Oranova share','Gift','Sold something','Other'];
+// Supabase project for the widget sync. Both values are public by design: the database only answers
+// through set_wallet (needs the secret kept on this phone) and get_wallet (needs the widget code).
+var SUPABASE_URL='https://pljehavjqkjyjiiperlu.supabase.co',SUPABASE_KEY='sb_publishable_Yta8toVx2_GE6u9Mp0vLfA_w_VcJWtx';
+var SYNC_KEY='my-wallet-sync';
 
 var app=document.getElementById('app');
 function $(s){return document.querySelector(s)}
@@ -266,7 +270,7 @@ function historyView(){
   if(!list.length)h+='<p class="empty"><strong>Nothing matches.</strong>Try another period or set the filters back to Everything.</p>';
   else{var cur='',out='';list.forEach(function(e){if(e.date!==cur){if(cur)out+='</div>';cur=e.date;var ds=sums(list.filter(function(x){return x.date===cur}));out+='<div class="day-head"><span>'+esc(dayLabel(cur))+'</span><span class="num">'+signed(ds.net)+'</span></div><div class="list">'}out+=entryHtml(e)});h+=out+'</div>'}
   h+='</section>';
-  return h+backupCard();
+  return h+backupCard()+syncCard();
 }
 function backupCard(){
   var last=null;try{last=localStorage.getItem(BACKUP_KEY)}catch(e){}
@@ -283,7 +287,50 @@ var toastEl=document.createElement('div');toastEl.className='toast';toastEl.setA
 var toastTimer;function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.hidden=true},3000)}
 function save(next,msg){
   if(!persist(next)){render();return false}
-  state=next;pendingDelete=null;errors={};render();toast(msg);return true;
+  state=next;pendingDelete=null;errors={};render();toast(msg);syncSoon();return true;
+}
+
+/* ---------- widget sync: after each change, the balance and today's in/out go to Supabase for the widget.
+   Saving locally never waits for it. `dirty` marks a change not yet sent; it is cleared only when the
+   copy that was sent is still the newest, so a change made during a sync is sent too. ---------- */
+function syncOn(){return !!(SUPABASE_URL&&SUPABASE_KEY)}
+function syncConf(){try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){return null}}
+function setSyncConf(c){try{localStorage.setItem(SYNC_KEY,JSON.stringify(c))}catch(e){}}
+function validSync(c){return !!(c&&typeof c.id==='string'&&c.id.length>=20&&typeof c.secret==='string'&&c.secret.length>=20)}
+function randHex(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,function(b){return b.toString(16).padStart(2,'0')}).join('')}
+var syncStatus='',syncTimer=null,syncing=false;
+function syncSoon(){
+  if(!syncOn())return;
+  var c=syncConf();if(!validSync(c))c={id:randHex(16),secret:randHex(32)};
+  c.dirty=Date.now();setSyncConf(c);clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,800);
+}
+function syncNow(){
+  var c=syncConf();
+  if(!syncOn()||syncing||!validSync(c)||!c.dirty)return;
+  if(!navigator.onLine){syncStatus='offline';refreshSyncCard();return}
+  var t=todayIso(),d=sums(state.entries.filter(function(e){return e.date===t})),sent=c.dirty;
+  syncing=true;syncStatus='';refreshSyncCard();
+  fetch(SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/set_wallet',{method:'POST',
+    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_id:c.id,p_secret:c.secret,p_balance:balance(),p_day:t,p_day_in:d.inn,p_day_out:d.out})})
+    .then(function(r){
+      if(!r.ok)return r.text().then(function(x){throw new Error(r.status+' '+x.slice(0,200))});
+      var cc=syncConf()||c;cc.last=Date.now();if(cc.dirty===sent)delete cc.dirty;setSyncConf(cc);syncStatus='ok';
+    })
+    .catch(function(e){syncStatus='failed';console.warn('Widget sync failed:',e&&e.message)})
+    .then(function(){syncing=false;refreshSyncCard();var cc=syncConf();if(syncStatus==='ok'&&cc&&cc.dirty)syncNow()});
+}
+function refreshSyncCard(){if(view==='history'&&!importing)render()}
+function adoptSync(imp){if(imp&&validSync(imp.sync))setSyncConf({id:imp.sync.id,secret:imp.sync.secret,dirty:Date.now()})}
+function syncCard(){
+  if(!syncOn())return '';
+  var c=syncConf()||{},st;
+  if(c.dirty)st=syncStatus==='failed'?'Sync didn’t work. It tries again when you change something or open the app.':syncStatus==='offline'||!navigator.onLine?'Offline. It syncs when you’re back online.':'Syncing…';
+  else st=c.last?'Synced '+new Date(c.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Not synced yet.';
+  return '<section class="card"><h3>Widget sync</h3><p class="small muted">Your balance and today’s money in and out are copied online so your Home Screen widget can show them. Your entries stay on this phone. Backups carry this sync, so a restored phone keeps the same widget code.</p>'+
+    '<p class="small" role="status">'+esc(st)+'</p>'+
+    (c.id?'<p class="small">Widget code: <b class="num" style="overflow-wrap:anywhere">'+esc(c.id)+'</b><br><span class="muted">Anyone with this code can see your balance. Share it only with your widget.</span></p>':'')+
+    '<div class="backup-actions">'+(c.id?'<button class="btn small" type="button" data-act="copycode">Copy widget code</button>':'')+'<button class="btn small quiet" type="button" data-act="syncnow">Sync now</button></div></section>';
 }
 function put(e){var n=state.entries.filter(function(x){return x.id!==e.id});n.push(e);return {v:1,entries:n}}
 function draftFrom(e){var d=freshDraft();d.editId=e.id;d.editAt=e.at;d.amount=fmtField(e.amount);d.category=e.category||'';d.source=e.source||'';d.what=e.what||'';d.date=e.date;d.note=e.note||'';return d}
@@ -300,7 +347,7 @@ function submitAdd(){
   if(save(put(e),(ed?'Updated: ':addType==='out'?'Expense saved: ':'Money in saved: ')+money(amount))){draft=freshDraft();if(ret)view=ret;else draft.date=keep;render()}
 }
 function exportBackup(){
-  var name='my-wallet-backup-'+todayIso()+'.json',text=JSON.stringify(state,null,1);
+  var name='my-wallet-backup-'+todayIso()+'.json',text=JSON.stringify(validSync(syncConf())?{v:state.v,entries:state.entries,sync:{id:syncConf().id,secret:syncConf().secret}}:state,null,1);
   var done=function(){try{localStorage.setItem(BACKUP_KEY,todayIso())}catch(e){}render();toast('Backup ready')};
   try{
     var file=new File([text],name,{type:'application/json'});
@@ -313,7 +360,7 @@ document.getElementById('import-file').addEventListener('change',function(ev){
   var f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
   var r=new FileReader();
   r.onload=function(){
-    try{var s=JSON.parse(r.result);if(!s||!Array.isArray(s.entries))throw 0;var ok=s.entries.filter(validEntry);if(!ok.length&&s.entries.length)throw 0;importing={entries:ok};render()}
+    try{var s=JSON.parse(r.result);if(!s||!Array.isArray(s.entries))throw 0;var ok=s.entries.filter(validEntry);if(!ok.length&&s.entries.length)throw 0;importing={entries:ok,sync:validSync(s.sync)?s.sync:null};render()}
     catch(e){toast('That file isn’t a My Wallet backup.')}
   };
   r.onerror=function(){toast('Couldn’t read that file.')};
@@ -338,10 +385,12 @@ app.addEventListener('click',function(ev){
   if(a==='delno'){pendingDelete=null;render();return}
   if(a==='delyes'){save({v:1,entries:state.entries.filter(function(x){return x.id!==id})},'Deleted');return}
   if(a==='export'){exportBackup();return}
+  if(a==='syncnow'){var sc=syncConf();if(!validSync(sc)){syncSoon();return}sc.dirty=Date.now();setSyncConf(sc);syncNow();return}
+  if(a==='copycode'){var code=(syncConf()||{}).id||'';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){toast('Widget code copied')},function(){toast('Couldn’t copy. Press and hold the code to copy it.')});else toast('Press and hold the code to copy it.');return}
   if(a==='import'){document.getElementById('import-file').click();return}
   if(a==='impcancel'){importing=null;render();return}
-  if(a==='impmerge'){var m={};state.entries.forEach(function(x){m[x.id]=x});importing.entries.forEach(function(x){m[x.id]=x});var n=Object.keys(m).map(function(k){return m[k]});importing=null;save({v:1,entries:n},'Backup added: '+n.length+' entries now');return}
-  if(a==='impreplace'){var r=importing.entries;importing=null;save({v:1,entries:r},'Restored '+r.length+' entries');return}
+  if(a==='impmerge'){adoptSync(importing);var m={};state.entries.forEach(function(x){m[x.id]=x});importing.entries.forEach(function(x){m[x.id]=x});var n=Object.keys(m).map(function(k){return m[k]});importing=null;save({v:1,entries:n},'Backup added: '+n.length+' entries now');return}
+  if(a==='impreplace'){adoptSync(importing);var r=importing.entries;importing=null;save({v:1,entries:r},'Restored '+r.length+' entries');return}
 });
 app.addEventListener('input',function(ev){
   var t=ev.target;
@@ -366,6 +415,10 @@ window.addEventListener('storage',function(e){if(e.key===KEY){state=load();rende
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&day<todayIso()&&view==='today'){day=todayIso();month=day.slice(0,7);render()}});
 
 render();
+// Sync what is waiting: on open (first open creates the widget code), when the phone comes back online, and when the app returns to the screen.
+if(syncOn()){var sc0=syncConf();if(!validSync(sc0))syncSoon();else if(sc0.dirty)syncNow()}
+window.addEventListener('online',function(){syncNow()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow()});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
 </script>
